@@ -20,6 +20,7 @@ public class MainActivity extends Activity {
     private EditText balance,entry,exit,stop,lots,contract,leverage,mc,so;
     private TextView pnlValue,riskValue,rrValue,marginValue,freeValue,levelValue,status;
     private LinearLayout tradePage,accountPage;
+    private ScrollView tradeScroll,accountScroll;
     private Button tradeTab,accountTab,buy,sell;
     private boolean isBuy=true,dmr=false,isFa=true;
     private final DecimalFormat fmt=new DecimalFormat("#,##0.00");
@@ -49,8 +50,8 @@ public class MainActivity extends Activity {
         tabs.addView(tradeTab,new LinearLayout.LayoutParams(0,-1,1));tabs.addView(accountTab,new LinearLayout.LayoutParams(0,-1,1));
 
         FrameLayout host=new FrameLayout(this);root.addView(host,new LinearLayout.LayoutParams(-1,0,1));
-        ScrollView tradeScroll=new ScrollView(this);tradeScroll.setFillViewport(true);tradePage=new LinearLayout(this);tradePage.setOrientation(LinearLayout.VERTICAL);tradePage.setPadding(0,0,0,dp(12));tradeScroll.addView(tradePage);host.addView(tradeScroll);
-        ScrollView accountScroll=new ScrollView(this);accountScroll.setFillViewport(true);accountPage=new LinearLayout(this);accountPage.setOrientation(LinearLayout.VERTICAL);accountPage.setPadding(0,0,0,dp(12));accountScroll.addView(accountPage);host.addView(accountScroll);
+        tradeScroll=new ScrollView(this);tradeScroll.setFillViewport(true);tradePage=new LinearLayout(this);tradePage.setOrientation(LinearLayout.VERTICAL);tradePage.setPadding(0,0,0,dp(12));tradeScroll.addView(tradePage);host.addView(tradeScroll);
+        accountScroll=new ScrollView(this);accountScroll.setFillViewport(true);accountPage=new LinearLayout(this);accountPage.setOrientation(LinearLayout.VERTICAL);accountPage.setPadding(0,0,0,dp(12));accountScroll.addView(accountPage);host.addView(accountScroll);
 
         LinearLayout side=new LinearLayout(this);side.setOrientation(LinearLayout.HORIZONTAL);side.setPadding(dp(4),dp(4),dp(4),dp(4));side.setBackground(round(PANEL,14));tradePage.addView(side);
         buy=button(tr("خرید  BUY","BUY"),true);sell=button(tr("فروش  SELL","SELL"),false);
@@ -98,7 +99,7 @@ public class MainActivity extends Activity {
         if(lightTheme){BG=Color.rgb(246,244,238);PANEL=Color.rgb(255,255,255);GOLD=Color.rgb(169,122,34);WHITE=Color.rgb(34,39,47);MUTED=Color.rgb(105,111,120);INPUT=Color.rgb(247,247,244);LINE=Color.rgb(225,222,214);INK=Color.rgb(255,255,255);}
         else{BG=Color.rgb(12,12,12);PANEL=Color.rgb(27,26,23);GOLD=Color.rgb(218,180,92);WHITE=Color.rgb(245,243,237);MUTED=Color.rgb(171,166,154);INPUT=Color.rgb(17,17,16);LINE=Color.rgb(61,56,45);INK=Color.rgb(16,15,13);}
     }
-    private void showPage(boolean trade){tradePage.setVisibility(trade?View.VISIBLE:View.GONE);accountPage.setVisibility(trade?View.GONE:View.VISIBLE);tradeTab.setBackground(round(trade?GOLD:PANEL,12));tradeTab.setTextColor(trade?INK:WHITE);accountTab.setBackground(round(trade?PANEL:GOLD,12));accountTab.setTextColor(trade?WHITE:INK);}
+    private void showPage(boolean trade){tradeScroll.setVisibility(trade?View.VISIBLE:View.GONE);accountScroll.setVisibility(trade?View.GONE:View.VISIBLE);tradeTab.setBackground(round(trade?GOLD:PANEL,12));tradeTab.setTextColor(trade?INK:WHITE);accountTab.setBackground(round(trade?PANEL:GOLD,12));accountTab.setTextColor(trade?WHITE:INK);}
     private String tr(String fa,String en){return isFa?fa:en;}
     private LinearLayout panel(LinearLayout parent,String title){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(14),dp(12),dp(14),dp(14));box.setBackground(round(PANEL,16));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(10),0,0);parent.addView(box,p);TextView t=text(title,13,GOLD,true);t.setPadding(0,0,0,dp(8));box.addView(t);return box;}
     private EditText field(LinearLayout parent,String label,String value){TextView l=text(label,12,MUTED,false);l.setPadding(0,dp(8),0,dp(4));parent.addView(l);EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setTextColor(WHITE);e.setHintTextColor(MUTED);e.setTextSize(16);e.setSelectAllOnFocus(true);e.setInputType(8194);e.setPadding(dp(12),0,dp(12),0);e.setBackground(round(INPUT,10));parent.addView(e,new LinearLayout.LayoutParams(-1,dp(46)));e.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){}public void afterTextChanged(Editable s){calculate();}});return e;}
