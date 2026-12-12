@@ -15,7 +15,7 @@ import android.text.Editable;
 import java.text.DecimalFormat;
 
 public class MainActivity extends Activity {
-    private int BG=Color.rgb(8,14,25), PANEL=Color.rgb(19,29,46), GOLD=Color.rgb(225,184,91), WHITE=Color.rgb(241,244,249), MUTED=Color.rgb(155,169,190), GREEN=Color.rgb(67,201,143), RED=Color.rgb(245,100,105), INPUT=Color.rgb(10,18,31), LINE=Color.rgb(42,55,75), INK=Color.rgb(8,14,25);
+    private int BG=Color.BLACK, PANEL=Color.BLACK, GOLD=Color.rgb(218,180,92), WHITE=Color.rgb(245,243,237), MUTED=Color.rgb(171,166,154), GREEN=Color.rgb(67,201,143), RED=Color.rgb(245,100,105), INPUT=Color.BLACK, LINE=Color.rgb(92,72,34), INK=Color.BLACK;
     private boolean lightTheme=false;
     private EditText balance,entry,exit,stop,lots,contract,leverage,mc,so;
     private TextView pnlValue,riskValue,rrValue,marginValue,freeValue,levelValue,status;
@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
     }
     private void applyPalette(){
         if(lightTheme){BG=Color.rgb(246,244,238);PANEL=Color.rgb(255,255,255);GOLD=Color.rgb(169,122,34);WHITE=Color.rgb(34,39,47);MUTED=Color.rgb(105,111,120);INPUT=Color.rgb(247,247,244);LINE=Color.rgb(225,222,214);INK=Color.rgb(255,255,255);}
-        else{BG=Color.rgb(12,12,12);PANEL=Color.rgb(27,26,23);GOLD=Color.rgb(218,180,92);WHITE=Color.rgb(245,243,237);MUTED=Color.rgb(171,166,154);INPUT=Color.rgb(17,17,16);LINE=Color.rgb(61,56,45);INK=Color.rgb(16,15,13);}
+        else{BG=Color.BLACK;PANEL=Color.BLACK;GOLD=Color.rgb(224,184,92);WHITE=Color.rgb(250,248,242);MUTED=Color.rgb(190,178,150);INPUT=Color.BLACK;LINE=Color.rgb(112,86,39);INK=Color.BLACK;}
     }
     private void showPage(boolean trade){tradeScroll.setVisibility(trade?View.VISIBLE:View.GONE);accountScroll.setVisibility(trade?View.GONE:View.VISIBLE);tradeTab.setBackground(round(trade?GOLD:PANEL,12));tradeTab.setTextColor(trade?INK:WHITE);accountTab.setBackground(round(trade?PANEL:GOLD,12));accountTab.setTextColor(trade?WHITE:INK);}
     private String tr(String fa,String en){return isFa?fa:en;}
