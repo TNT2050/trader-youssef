@@ -61,7 +61,6 @@ public class MainActivity extends Activity {
         LinearLayout lotRow=new LinearLayout(this);lotRow.setOrientation(LinearLayout.HORIZONTAL);prices.addView(lotRow);
         String[] lotVals={"0.01","0.02","0.03","0.05","0.10"};
         for(String val:lotVals){Button bt=smallButton(val);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(40),1);lp.setMargins(dp(2),dp(4),dp(2),0);lotRow.addView(bt,lp);bt.setOnClickListener(v->{lots.setText(val);calculate();});}
-        contract=field(prices,tr("حجم قرارداد (اونس در هر لات)","CONTRACT SIZE (OZ / LOT)"),"100");
 
         LinearLayout results=panel(tradePage,tr("نتیجه معامله","TRADE RESULT"));
         pnlValue=valueRow(results,tr("سود / زیان احتمالی","EST. PROFIT / LOSS"));
@@ -75,6 +74,7 @@ public class MainActivity extends Activity {
         leverage=field(levPanel,tr("اهرم پایه (مثلاً 500)","BASE LEVERAGE (e.g. 500)"),"500");
         CheckBox dmrBox=new CheckBox(this);dmrBox.setText(tr("اهرم موقت DMR (1:200)","Temporary DMR leverage (1:200)"));dmrBox.setTextColor(WHITE);dmrBox.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));levPanel.addView(dmrBox);
         dmrBox.setOnCheckedChangeListener((v,checked)->{dmr=checked;calculate();});
+        contract=field(levPanel,tr("حجم قرارداد (اونس در هر لات)","CONTRACT SIZE (OZ / LOT)"),"100");
         LinearLayout limits=panel(accountPage,tr("حدود مارجین","MARGIN LEVELS"));
         mc=field(limits,tr("مارجین کال (%)","MARGIN CALL (%)"),"50");
         so=field(limits,tr("استاپ اوت (%)","STOP OUT (%)"),"20");
