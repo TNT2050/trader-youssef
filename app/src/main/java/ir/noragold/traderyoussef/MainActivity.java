@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
     private void styleSide(){int active=lightTheme?Color.rgb(235,220,184):GOLD;buy.setBackground(round(isBuy?active:PANEL,12));buy.setTextColor(isBuy?INK:WHITE);sell.setBackground(round(isBuy?PANEL:active,12));sell.setTextColor(isBuy?WHITE:INK);}
     private GradientDrawable round(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+0.5f);}
-    private double num(EditText e,double fallback){try{return Double.parseDouble(e.getText().toString().trim().replace(",",""));}catch(Exception ex){return fallback;}}
+    private double num(EditText e,double fallback){return TradeMath.parse(e.getText().toString(),fallback);}
     private String money(double x){return (x<0?"-":"")+"$"+fmt.format(Math.abs(x));}
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);save(out,"balance",balance);save(out,"entry",entry);save(out,"exit",exit);save(out,"stop",stop);save(out,"lots",lots);save(out,"contract",contract);save(out,"leverage",leverage);save(out,"mc",mc);save(out,"so",so);out.putBoolean("isBuy",isBuy);out.putBoolean("dmr",dmr);}
     private void save(Bundle b,String k,EditText e){if(e!=null)b.putString(k,e.getText().toString());}
@@ -118,11 +118,11 @@ public class MainActivity extends Activity {
         if(balance==null||entry==null||exit==null||stop==null||lots==null||contract==null||leverage==null||mc==null||so==null||pnlValue==null)return;
         double bal=num(balance,0),en=num(entry,0),ex=num(exit,0),sl=num(stop,0),lot=num(lots,0),size=num(contract,100),lev=dmr?200:num(leverage,500),mcPct=num(mc,50),soPct=num(so,20);
         if(lev<=0)lev=500;if(size<=0)size=100;
-        double direction=isBuy?1:-1,units=lot*size,pnl=(ex-en)*units*direction,margin=en*units/lev;
-        double risk=Math.max(0,(en-sl)*units*direction),reward=Math.max(0,(ex-en)*units*direction),rr=risk>0?reward/risk:0;
+        TradeMath.Result result=TradeMath.calculate(isBuy,bal,en,ex,sl,lot,size,lev);
+        double pnl=result.pnl,margin=result.margin,risk=result.risk,rr=result.rr,level=result.marginLevel;
         pnlValue.setText(money(pnl));pnlValue.setTextColor(pnl>=0?GREEN:RED);riskValue.setText(money(risk));rrValue.setText(risk>0?fmt.format(rr)+" R":"—");
-        marginValue.setText(money(margin));freeValue.setText(money(bal-margin));
-        double equity=bal+pnl,level=margin>0?(equity/margin)*100:0;levelValue.setText(bal>0?fmt.format(level)+"%":"—");
+        marginValue.setText(money(margin));freeValue.setText(money(result.freeMargin));
+        levelValue.setText(bal>0?fmt.format(level)+"%":"—");
         String msg=tr("برای نمایش وضعیت مارجین، موجودی حساب را در تب حساب وارد کنید.","Enter account balance in the Account tab to view margin status.");
         int color=MUTED;
         if(bal>0&&lot>0&&en>0){msg=tr("اهرم فعال: ","Active leverage: ")+"1:"+((int)lev)+(dmr?" (DMR)":"");color=GREEN;
