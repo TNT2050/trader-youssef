@@ -15,7 +15,8 @@ import android.text.Editable;
 import java.text.DecimalFormat;
 
 public class MainActivity extends Activity {
-    private final int BG=Color.rgb(8,14,25), PANEL=Color.rgb(19,29,46), GOLD=Color.rgb(225,184,91), WHITE=Color.rgb(241,244,249), MUTED=Color.rgb(155,169,190), GREEN=Color.rgb(67,201,143), RED=Color.rgb(245,100,105);
+    private int BG=Color.rgb(8,14,25), PANEL=Color.rgb(19,29,46), GOLD=Color.rgb(225,184,91), WHITE=Color.rgb(241,244,249), MUTED=Color.rgb(155,169,190), GREEN=Color.rgb(67,201,143), RED=Color.rgb(245,100,105), INPUT=Color.rgb(10,18,31), LINE=Color.rgb(42,55,75), INK=Color.rgb(8,14,25);
+    private boolean lightTheme=false;
     private EditText balance,entry,exit,stop,lots,contract,leverage,mc,so;
     private TextView pnlValue,riskValue,rrValue,marginValue,freeValue,levelValue,status;
     private LinearLayout tradePage,accountPage;
@@ -35,7 +36,9 @@ public class MainActivity extends Activity {
         LinearLayout brand=new LinearLayout(this);brand.setOrientation(LinearLayout.VERTICAL);brand.setPadding(dp(10),0,0,0);header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextView brandName=text("TRADER YOUSSEF",19,GOLD,true);brand.addView(brandName);
         brand.addView(text(tr("ماشین‌حساب حرفه‌ای معاملات","PRO TRADING CALCULATOR"),10,MUTED,false));
-        Button lang=smallButton(isFa?"EN":"فا");header.addView(lang,new LinearLayout.LayoutParams(dp(52),dp(40)));
+        Button theme=smallButton(lightTheme?tr("تیره","DARK"):tr("روشن","LIGHT"));header.addView(theme,new LinearLayout.LayoutParams(dp(70),dp(40)));
+        theme.setOnClickListener(v->{lightTheme=!lightTheme;getPreferences(0).edit().putBoolean("light_theme",lightTheme).apply();recreate();});
+        Button lang=smallButton(isFa?"EN":"فا");header.addView(lang,new LinearLayout.LayoutParams(dp(48),dp(40)));
         lang.setOnClickListener(v->{isFa=!isFa;getPreferences(0).edit().putBoolean("fa",isFa).apply();recreate();});
 
         LinearLayout tabs=new LinearLayout(this);tabs.setPadding(dp(4),dp(4),dp(4),dp(4));tabs.setBackground(round(PANEL,14));
@@ -89,15 +92,19 @@ public class MainActivity extends Activity {
         if(b!=null){restore(b,"balance",balance);restore(b,"entry",entry);restore(b,"exit",exit);restore(b,"stop",stop);restore(b,"lots",lots);restore(b,"contract",contract);restore(b,"leverage",leverage);restore(b,"mc",mc);restore(b,"so",so);isBuy=b.getBoolean("isBuy",true);dmr=b.getBoolean("dmr",false);dmrBox.setChecked(dmr);styleSide();}
         calculate();
     }
-    private void showPage(boolean trade){tradePage.setVisibility(trade?View.VISIBLE:View.GONE);accountPage.setVisibility(trade?View.GONE:View.VISIBLE);tradeTab.setBackground(round(trade?GOLD:PANEL,12));tradeTab.setTextColor(trade?BG:WHITE);accountTab.setBackground(round(trade?PANEL:GOLD,12));accountTab.setTextColor(trade?WHITE:BG);}
+    private void applyPalette(){
+        if(lightTheme){BG=Color.rgb(246,244,238);PANEL=Color.rgb(255,255,255);GOLD=Color.rgb(169,122,34);WHITE=Color.rgb(34,39,47);MUTED=Color.rgb(105,111,120);INPUT=Color.rgb(247,247,244);LINE=Color.rgb(225,222,214);INK=Color.rgb(255,255,255);}
+        else{BG=Color.rgb(8,14,25);PANEL=Color.rgb(19,29,46);GOLD=Color.rgb(225,184,91);WHITE=Color.rgb(241,244,249);MUTED=Color.rgb(155,169,190);INPUT=Color.rgb(10,18,31);LINE=Color.rgb(42,55,75);INK=Color.rgb(8,14,25);}
+    }
+    private void showPage(boolean trade){tradePage.setVisibility(trade?View.VISIBLE:View.GONE);accountPage.setVisibility(trade?View.GONE:View.VISIBLE);tradeTab.setBackground(round(trade?GOLD:PANEL,12));tradeTab.setTextColor(trade?INK:WHITE);accountTab.setBackground(round(trade?PANEL:GOLD,12));accountTab.setTextColor(trade?WHITE:INK);}
     private String tr(String fa,String en){return isFa?fa:en;}
     private LinearLayout panel(LinearLayout parent,String title){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(14),dp(12),dp(14),dp(14));box.setBackground(round(PANEL,16));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(10),0,0);parent.addView(box,p);TextView t=text(title,13,GOLD,true);t.setPadding(0,0,0,dp(8));box.addView(t);return box;}
-    private EditText field(LinearLayout parent,String label,String value){TextView l=text(label,12,MUTED,false);l.setPadding(0,dp(8),0,dp(4));parent.addView(l);EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setTextColor(WHITE);e.setHintTextColor(MUTED);e.setTextSize(16);e.setSelectAllOnFocus(true);e.setInputType(8194);e.setPadding(dp(12),0,dp(12),0);e.setBackground(round(Color.rgb(10,18,31),10));parent.addView(e,new LinearLayout.LayoutParams(-1,dp(46)));e.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){}public void afterTextChanged(Editable s){calculate();}});return e;}
-    private TextView valueRow(LinearLayout p,String label){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(0,dp(8),0,dp(8));TextView l=text(label,13,MUTED,false);TextView v=text("—",15,WHITE,true);row.addView(l,new LinearLayout.LayoutParams(0,-2,1));row.addView(v);p.addView(row);View line=new View(this);line.setBackgroundColor(Color.rgb(42,55,75));p.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));return v;}
+    private EditText field(LinearLayout parent,String label,String value){TextView l=text(label,12,MUTED,false);l.setPadding(0,dp(8),0,dp(4));parent.addView(l);EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setTextColor(WHITE);e.setHintTextColor(MUTED);e.setTextSize(16);e.setSelectAllOnFocus(true);e.setInputType(8194);e.setPadding(dp(12),0,dp(12),0);e.setBackground(round(INPUT,10));parent.addView(e,new LinearLayout.LayoutParams(-1,dp(46)));e.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){}public void afterTextChanged(Editable s){calculate();}});return e;}
+    private TextView valueRow(LinearLayout p,String label){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(0,dp(8),0,dp(8));TextView l=text(label,13,MUTED,false);TextView v=text("—",15,WHITE,true);row.addView(l,new LinearLayout.LayoutParams(0,-2,1));row.addView(v);p.addView(row);View line=new View(this);line.setBackgroundColor(LINE);p.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));return v;}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);t.setGravity(isFa?Gravity.RIGHT:Gravity.LEFT);return t;}
-    private Button button(String s,boolean active){Button b=new Button(this);b.setText(s);b.setTextSize(13);b.setAllCaps(false);b.setTextColor(active?BG:WHITE);b.setBackground(round(active?GOLD:PANEL,12));return b;}
-    private Button smallButton(String s){Button b=new Button(this);b.setText(s);b.setTextSize(11);b.setAllCaps(false);b.setMinWidth(0);b.setPadding(0,0,0,0);b.setTextColor(GOLD);b.setBackground(round(Color.rgb(10,18,31),9));return b;}
-    private void styleSide(){buy.setBackground(round(isBuy?GOLD:PANEL,12));buy.setTextColor(isBuy?BG:WHITE);sell.setBackground(round(isBuy?PANEL:GOLD,12));sell.setTextColor(isBuy?WHITE:BG);}
+    private Button button(String s,boolean active){Button b=new Button(this);b.setText(s);b.setTextSize(13);b.setAllCaps(false);b.setTextColor(active?INK:WHITE);b.setBackground(round(active?GOLD:PANEL,12));return b;}
+    private Button smallButton(String s){Button b=new Button(this);b.setText(s);b.setTextSize(11);b.setAllCaps(false);b.setMinWidth(0);b.setPadding(0,0,0,0);b.setTextColor(GOLD);b.setBackground(round(INPUT,9));return b;}
+    private void styleSide(){int active=lightTheme?Color.rgb(235,220,184):GOLD;buy.setBackground(round(isBuy?active:PANEL,12));buy.setTextColor(isBuy?INK:WHITE);sell.setBackground(round(isBuy?PANEL:active,12));sell.setTextColor(isBuy?WHITE:INK);}
     private GradientDrawable round(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+0.5f);}
     private double num(EditText e,double fallback){try{return Double.parseDouble(e.getText().toString().trim().replace(",",""));}catch(Exception ex){return fallback;}}
